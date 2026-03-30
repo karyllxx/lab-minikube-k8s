@@ -18,6 +18,7 @@ spec:
       containers:
       - name: nodejs-app
         image: "devopshint/node-app:latest"
+        imagePullPolicy: Never  # <--- Esto evita que busque en internet y use la local
         ports:
         - containerPort: 3000
 ---
@@ -32,5 +33,6 @@ spec:
   type: NodePort
   ports:
     - name: http
-      targetPort: 3000
       port: 80
+      targetPort: 3000
+      nodePort: 30080

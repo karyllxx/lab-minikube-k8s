@@ -24,17 +24,29 @@ jobs:
 
     - name: Build image
       run: |
-        export DOCKER_API_VERSION=1.43  # <--- ESTA ES LA MAGIA
+        # Forzamos la versión de la API para que Docker y Minikube se entiendan
+        export DOCKER_API_VERSION=1.43
         eval $(minikube -p minikube docker-env)
+        
+        # Construimos la imagen localmente
         docker build -f ./Dockerfile -t devopshint/node-app:latest .
-        echo "Images in minikube:"
+        
+        echo "Verificando imágenes en el entorno de Minikube:"
         docker images
 
     - name: Deploy to minikube
       run: |
+        # Aplicamos los archivos de Kubernetes
         kubectl apply -f k8s-node-app.yaml
+        
+        # Esperamos 20 segundos para que el Pod pase de 'Creating' a 'Running'
+        echo "Esperando a que la app despierte..."
+        sleep 20
 
     - name: Test service URLs
       run: |
-        minikube service list
+        # Verificamos que el Pod ya esté corriendo (Status: Running)
+        kubectl get pods
+        
+        # Obtenemos la URL final para tu reporte
         minikube service nodejs-app --url
