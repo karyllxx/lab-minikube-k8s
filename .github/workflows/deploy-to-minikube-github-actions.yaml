@@ -12,10 +12,11 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Start minikube
-      uses: medyagh/setup-minikube@v0.0.18
+    - name: Setup Minikube
+      uses: manusa/actions-setup-minikube@v2.11.0 # <--- Esta versión es un tanque, aguanta todo
       with:
-        minikube-version: 'latest'
+        minikube version: 'v1.32.0'
+        kubernetes version: 'v1.28.3'
         driver: docker
 
     - name: Try the cluster !
@@ -23,14 +24,15 @@ jobs:
 
     - name: Build image
       run: |
-        export SHELL=/bin/bash
         eval $(minikube -p minikube docker-env)
         docker build -f ./Dockerfile -t devopshint/node-app:latest .
-        echo -n "verifying images:"
+        echo "Images in minikube:"
         docker images
 
     - name: Deploy to minikube
-      run: kubectl apply -f k8s-node-app.yaml
+      run: |
+        kubectl apply -f k8s-node-app.yaml
+        kubectl rollout status deployment/nodejs-app # Espera a que la app esté lista
 
     - name: Test service URLs
       run: |
