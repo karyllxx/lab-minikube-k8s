@@ -6,14 +6,14 @@ on:
 
 jobs:
   job1:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04  # <--- CAMBIO CLAVE: Forzamos la versión 22
     name: build Node.js Docker Image and deploy to minikube
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
 
     - name: Setup Minikube
-      uses: manusa/actions-setup-minikube@v2.11.0 # <--- Esta versión es un tanque, aguanta todo
+      uses: manusa/actions-setup-minikube@v2.11.0
       with:
         minikube version: 'v1.32.0'
         kubernetes version: 'v1.28.3'
@@ -32,7 +32,7 @@ jobs:
     - name: Deploy to minikube
       run: |
         kubectl apply -f k8s-node-app.yaml
-        kubectl rollout status deployment/nodejs-app # Espera a que la app esté lista
+        kubectl rollout status deployment/nodejs-app
 
     - name: Test service URLs
       run: |
