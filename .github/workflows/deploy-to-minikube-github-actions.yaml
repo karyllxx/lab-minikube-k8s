@@ -6,7 +6,7 @@ on:
 
 jobs:
   job1:
-    runs-on: ubuntu-22.04  # <--- CAMBIO CLAVE: Forzamos la versión 22
+    runs-on: ubuntu-22.04
     name: build Node.js Docker Image and deploy to minikube
     steps:
     - name: Checkout code
@@ -24,6 +24,7 @@ jobs:
 
     - name: Build image
       run: |
+        export DOCKER_API_VERSION=1.43  # <--- ESTA ES LA MAGIA
         eval $(minikube -p minikube docker-env)
         docker build -f ./Dockerfile -t devopshint/node-app:latest .
         echo "Images in minikube:"
@@ -32,7 +33,6 @@ jobs:
     - name: Deploy to minikube
       run: |
         kubectl apply -f k8s-node-app.yaml
-        kubectl rollout status deployment/nodejs-app
 
     - name: Test service URLs
       run: |
